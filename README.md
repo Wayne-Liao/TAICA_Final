@@ -9,9 +9,10 @@
 最後產出學習總結。
 
 ## 如何執行（Google Colab）
+所有程式碼都在 `SpeakingCoach.ipynb` 裡，GitHub 只用來記錄每次修改的差異。
 1. 點上方 **Open in Colab**
 2. 到 <https://console.groq.com/keys> 免費申請 Groq API Key，放進 Colab 左側 🔑 Secrets（名稱 `GROQ_API_KEY`），或執行時貼上
-3. 依序執行 notebook 的 1 → 2 →（3）→ 4，點 `https://xxxx.gradio.live` 連結開始練習
+3. 「執行階段 → 全部執行」，最後一格會出現 `https://xxxx.gradio.live` 連結，點開開始練習
 
 ## 功能
 | 項目 | 內容 |
@@ -41,22 +42,17 @@
 | 介面 | Gradio 6 |
 | 紀錄 | Python dict / JSON |
 
-## 程式結構
-```
-SpeakingCoach.ipynb          Colab 入口：下載程式、設定 key、工具測試、啟動網頁
-speaking_coach/
-  config.py                  程度、情境、錯誤類型、模型名稱
-  llm.py                     Groq 呼叫（重試、備用模型）與穩健 JSON 解析
-  planning.py                create_learning_plan()：制定計畫／依錯誤紀錄更新
-  speech.py                  speech_to_text()、text_to_speech()
-  reflection.py              analyze_english()：文法與用字分析，回傳修正與錯誤類型
-  dialogue.py                generate_response()：依對話歷史與計畫產生英文回覆
-  report.py                  generate_learning_report()：學習總結與改善建議
-  agent.py                   speaking_agent()：串接每輪流程
-  render.py / app.py         Gradio 介面
-tests/test_coach.py          離線測試（假的 LLM/STT/TTS，不需 API key）
-docs/test_checklist.md       實機測試清單（不同程度、情境、語音/文字）
-```
+## Notebook 結構
+| 段落 | 內容 |
+|---|---|
+| 1. 安裝套件 | groq、gTTS、gradio |
+| 2-1 ~ 2-10 程式碼 | 設定、LLM 呼叫、`create_learning_plan()`、`speech_to_text()`／`text_to_speech()`、`analyze_english()`、`generate_response()`、`generate_learning_report()`、`speaking_agent()`、畫面、Gradio 介面 |
+| 3. 離線測試 | 用假的 LLM/STT/TTS 測 12 種程度×情境、異常輸入、提早結束、LLM 失敗備案（不需 API key） |
+| 4. 設定 API Key | 從 Colab Secrets 讀取或手動貼上，並驗證可用 |
+| 5. 工具測試 | 實際呼叫各函式，方便截圖說明 |
+| 6. 啟動網頁 | Gradio 公開連結 |
+
+`docs/test_checklist.md`：實機測試清單（不同程度、情境、語音/文字）
 
 ## 設計取捨
 - **Reflection 與計畫建議合併成一次 LLM 呼叫**：每輪 API 呼叫從 4 次降到 2 次（分析、回覆），等待時間較短，也比較不會碰到免費方案的速率限制。
@@ -64,12 +60,6 @@ docs/test_checklist.md       實機測試清單（不同程度、情境、語音
 - **計畫更新由程式決定**：LLM 提供建議，但「哪些錯誤變成重點」用累計次數計算，結果穩定、可解釋。
 - **所有 LLM 輸出都經過驗證與補值**：JSON 解析失敗會要求模型重寫，再失敗就用預設值，對話不會中斷。
 - **用 Whisper API 而不是在 Colab 跑本機 Whisper**：不需要 GPU、速度快；但 Whisper 可能會自動「修正」學習者的文法錯誤，所以有在 prompt 要求逐字辨識，介面也提供文字輸入當備案。
-
-## 離線測試
-```bash
-pip install -r requirements.txt pytest
-python -m pytest -q tests
-```
 
 ## 未來擴充
 - RAG：以 FAISS 建立英文文法與常見錯誤知識庫，讓修正說明更有依據
