@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+.env
+*.mp3
+speaking_session_*.json
